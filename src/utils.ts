@@ -1,8 +1,12 @@
 import type { Editor } from 'obsidian';
-import { nanoid } from 'nanoid';
+import { customAlphabet } from 'nanoid';
+
+// Alphanumeric-only IDs to satisfy Obsidian block ID constraints
+const alphaNum = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const nanoid = customAlphabet(alphaNum, 6);
 
 export function generateBlockId(): string {
-  return nanoid(6);
+  return nanoid();
 }
 
 export function findActionItemsHeadingLine(editor: Editor, headingText: string): number | null {
@@ -18,7 +22,38 @@ export function findActionItemsHeadingLine(editor: Editor, headingText: string):
 export function ensureActionItemsHeading(editor: Editor, headingText: string): number {
   const existing = findActionItemsHeadingLine(editor, headingText);
   if (existing !== null) return existing;
-  // Insert at top of file
+  // Determine insertion point: after YAML frontmatter if present, otherwise top
+  const lineCount = editor.lineCount();
+
+  // Find start of frontmatter (allow initial blank lines before the opening ---)
+  let firstNonBlank = 0;
+  while (firstNonBlank < lineCount && editor.getLine(firstNonBlank).trim().length === 0) {
+    firstNonBlank++;
+  }
+
+  let insertLine = 0;
+  let headingLine: number;
+
+  if (firstNonBlank < lineCount && editor.getLine(firstNonBlank).trim() === '---') {
+    // Seek closing ---
+    let end = firstNonBlank + 1;
+    while (end < lineCount && editor.getLine(end).trim() !== '---') {
+      end++;
+    }
+    if (end < lineCount && editor.getLine(end).trim() === '---') {
+      // Insert after closing frontmatter fence
+      insertLine = end + 1;
+      // Ensure exactly one blank line between frontmatter and header
+      const needsLeadingBlank = !(insertLine < lineCount && editor.getLine(insertLine).trim().length === 0);
+      const text = `${needsLeadingBlank ? '\n' : ''}# ${headingText}\n\n`;
+      editor.replaceRange(text, { line: insertLine, ch: 0 });
+      headingLine = insertLine + (needsLeadingBlank ? 1 : 0);
+      return headingLine;
+    }
+    // If no closing fence found, fall through to insert at top with blank line
+  }
+
+  // No (valid) frontmatter: insert at very top
   // Preference: one blank line before first header, and keep one blank line after header
   const prefix = `\n# ${headingText}\n\n`;
   editor.replaceRange(prefix, { line: 0, ch: 0 });
