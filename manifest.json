@@ -1,0 +1,13 @@
+{
+  "id": "obsidian-action-items",
+  "name": "Action Items Capturer",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Capture a task while taking notes, link it inline, and collect under an Action Items section.",
+  "author": "Action Items Plugin",
+  "isDesktopOnly": false,
+  "js": "main.js",
+  "authorUrl": "",
+  "fundingUrl": ""
+}
+

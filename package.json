@@ -1,0 +1,17 @@
+{
+  "name": "obsidian-action-items",
+  "version": "0.1.0",
+  "description": "Capture a task while taking notes, link it inline, and collect under an Action Items section.",
+  "main": "main.js",
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --outfile=main.js --format=cjs --platform=node --external:obsidian",
+    "dev": "npm run build -- --watch"
+  },
+  "devDependencies": {
+    "esbuild": "^0.20.2",
+    "@types/node": "^20.12.7"
+  },
+  "dependencies": {
+    "nanoid": "^5.0.7"
+  }
+}
